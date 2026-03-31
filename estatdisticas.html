@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficas Indemun</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 100vh;
+            width: 100vw;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script> <!-- Para leer excel -->
+    <link href="https://fonts.googleapis.com" rel="stylesheet"> <!-- Esteeeeeee -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body style="height: 100vh; width: 100wh;margin: 0;padding: 0; justify-content: center; font-family: 'Montserrat', sans-serif;";>
+    <div style="display: flex; justify-content: center; gap: 10px; width: 100%;">
+        <button id="Bttn_M" onclick="Crear_Graficas(Modulo,Año)" style="padding: 10px; font-size:15px; width: 10vw; min-width: 100px; border-radius: 5px;">Indicadores</button>
+        <button id="Bttn_A" onclick="Crear_Graficas('0',Año)" style=" padding: 10px; font-size:15px; width: 10vw; min-width: 100px; border-radius: 5px;">Totales</button>
+    </div>
+    <div>
+
+    </div>
+    <h3 id="Titulo2" style="margin-left: 1vw;"><strong>Resumen por Año, Municipio y Módulo</strong></h3>
+    <div style="display: flex; gap: 30px;">
+        <div style="position: relative; z-index: 100000; margin-left: 1vw; width: 5vw; min-width: 80px;"><strong>Año:</strong></div>
+        <div id="T1" style="position: relative; z-index: 100000; width: 10vw; min-width: 80px; "><strong>Municipio:</strong></div>
+        <div id="T2" style="position: relative; z-index: 100000; width: 10vw; min-width: 80px;"><strong>Módulo:</strong></div>
+        <br>
+    </div>
+    <div style="display: flex; justify-content:left; gap: 30px; width: 100%;">
+    <form style="position: relative; z-index: 100000; margin-left: 1vw;">
+            <div id="capas-contenido" style="z-index: 100000;">
+                    <!--[ACTUALIZAR]-->
+                    <select name="Año" id="selector_Año" onchange="Graficar_Año(Modulo,value)" style="width: 5vw; min-width: 80px; border-radius: 7px;">
+                        <option value="20">2020</option>
+                        <option value="21">2021</option>
+                        <option value="22">2022</option>
+                        <option value="23">2023</option>
+                        <option value="24">2024</option>
+                        <option value="25" selected>2025</option>
+                    </select>
+            </div>
+    </form>
+    <form style="position: relative; z-index: 100000;">
+        <div id="capas-contenido" style="z-index: 100000;">
+            <!--<p>Año:</p>-->
+            <select name="Municipio" id="selector_Mpio" onchange="Datos_PorModuloAñoMpio(Modulo,Año)" style="width: 10vw; min-width: 80px; border-radius: 7px;">
+                <option value="1">Acatlán</option>
+                <option value="2">Acaxochitlán</option>
+                <option value="3">Actopan</option>
+                <option value="4">Agua Blanca de Iturbide</option>
+                <option value="5">Ajacuba</option>
+                <option value="6">Alfajayucan</option>
+                <option value="7">Almoloya</option>
+                <option value="8">Apan</option>
+                <option value="9">Atitalaquia</option>
+                <option value="10">Atlapexco</option>
+                <option value="11">Atotonilco de Tula</option> 
+                <option value="12">Atotonilco el Grande</option>
+                <option value="13">Calnali</option>
+                <option value="14">Cardonal</option>
+                <option value="15">Chapantongo</option>
+                <option value="16">Chapulhuacán</option>
+                <option value="17">Chilcuautla</option>
+                <option value="18">Cuautepec de Hinojosa</option> 
+                <option value="19">El Arenal</option>
+                <option value="20">Eloxochitlán</option>
+                <option value="21">Emiliano Zapata</option>
+                <option value="22">Epazoyucan</option>
+                <option value="23">Francisco I. Madero</option> 
+                <option value="24">Huasca de Ocampo</option>
+                <option value="25">Huautla</option>
+                <option value="26">Huazalingo</option>
+                <option value="27">Huehuetla</option>
+                <option value="28">Huejutla de Reyes</option> 
+                <option value="29">Huichapan</option>
+                <option value="30">Ixmiquilpan</option>
+                <option value="31">Jacala de Ledezma</option>
+                <option value="32">Jaltocán</option>
+                <option value="33">Juárez Hidalgo</option>
+                <option value="34">La Misión</option>
+                <option value="35">Lolotla</option>
+                <option value="36">Metepec</option>
+                <option value="37">Metztitlán</option>
+                <option value="38">Mineral de la Reforma</option>
+                <option value="39">Mineral del Chico</option>
+                <option value="40">Mineral del Monte</option>
+                <option value="41">Mixquiahuala de Juárez</option>
+                <option value="42">Molango de Escamilla</option>
+                <option value="43">Nicolás Flores</option>
+                <option value="44">Nopala de Villagrán</option>
+                <option value="45">Omitlán de Juárez</option>
+                <option value="46">Pachuca de Soto</option>
+                <option value="47">Pacula</option>
+                <option value="48">Pisaflores</option>
+                <option value="49">Progreso de Obregón</option>
+                <option value="50">San Agustín Metzquititlán</option>
+                <option value="51">San Agustín Tlaxiaca</option>
+                <option value="52">San Bartolo Tutotepec</option>
+                <option value="53">San Felipe Orizatlán</option>
+                <option value="54">San Salvador</option>
+                <option value="55">Santiago de Anaya</option>
+                <option value="56">Santiago Tulantepec de Lugo Guerrero</option> 
+                <option value="57">Singuilucan</option>
+                <option value="58">Tasquillo</option>
+                <option value="59">Tecozautla</option>
+                <option value="60">Tenango de Doria</option>
+                <option value="61">Tepeapulco</option>
+                <option value="62">Tepehuacán de Guerrero</option> 
+                <option value="63">Tepeji del Río de Ocampo</option>
+                <option value="64">Tepetitlán</option>
+                <option value="65">Tetepango</option>
+                <option value="66">Tezontepec de Aldama</option>
+                <option value="67">Tianguistengo</option>
+                <option value="68">Tizayuca</option>
+                <option value="69">Tlahuelilpan</option>
+                <option value="70">Tlahuiltepa</option>
+                <option value="71">Tlanalapa</option>
+                <option value="72">Tlanchinol</option>
+                <option value="73">Tlaxcoapan</option>
+                <option value="74">Tolcayuca</option>
+                <option value="75">Tula de Allende</option>
+                <option value="76">Tulancingo de Bravo</option>
+                <option value="77">Villa de Tezontepec</option>
+                <option value="78">Xochiatipan</option>
+                <option value="79">Xochicoatlán</option>
+                <option value="80">Yahualica</option>
+                <option value="81">Zacualtipán de Ángeles</option>
+                <option value="82">Zapotlán de Juárez</option>
+                <option value="83">Zempoala</option>
+                <option value="84">Zimapán</option>
+            </select>
+        </div>
+    </form>
+    <form style="position: relative; z-index: 100000;">
+            <div id="capas-contenido">
+                    <!--<p>Módulo:</p>-->
+                    <select name="Modulo" id="selector_modulo" onchange="Datos_PorModuloAñoMpio(value,Año)" style="width: 15vw; min-width: 100px; border-radius: 7px;">
+                        <option value="1" selected>M1. Organización</option>
+                        <option value="2">M2. Hacienda</option>
+                        <option value="3">M3. Gestión del Territorio</option>
+                        <option value="4">M4. Servicios Públicos</option>
+                        <option value="5">M5. Medio Ambiente</option>
+                        <option value="6">M6. Desarrollo Social</option>
+                        <option value="7">M7. Desarrollo Económico</option>
+                        <option value="8">M8. Gobierno Abierto</option>
+
+                    </select>
+            </div>
+    </form>
+    </div>
+
+
+
+    <div style="width: 100wh; height: 70vh; position: relative;">
+        <canvas id="myChart2"></canvas>
+    </div>
+    <script src="Cargar_data.js"></script> 
+    <script>
+        //Variables globales
+        let Modulo="1";
+        let Tema="1";
+        let Indicador="1";
+        let Año="25"; //[ACTUALIZAR]
+        let Pre_Año="25"; //[ACTUALIZAR]
+        //Variables para las gráfica de barras
+        let data2;
+        let data0;
+        let Grafica2;
+        const ctx2 =document.getElementById('myChart2').getContext('2d');
+
+
+        //Estas son para la gráfica por Módulo-Año-Municipio
+        let v_ModAñoMpio = 0;
+        let a_ModAñoMpio = 0;
+        let r_ModAñoMpio = 0;
+        let nm_ModAñoMpio = 0;
+        let ndR_ModAñoMpio = 0;
+        let nd_ModAñoMpio = 0;
+
+        //Arreglos para guardar para cada municipio
+        let Optimos = [];
+        let EnProcesos = [];
+        let Rezagos = [];
+        let RezNoInfo = [];
+        let NoDispo = [];
+        let NoMedible = [];
+
+        //LA función para filtrar columnas
+        function filtrarPorCol(data, columnasPermitidas) {
+            return {
+                type: "FeatureCollection",
+                features: data.features.map(f => ({
+                    type: "Feature",
+                    geometry: f.geometry,
+                    properties: Object.fromEntries(
+                        Object.entries(f.properties)
+                            .filter(([key]) => columnasPermitidas.includes(key))
+                    )
+                }))
+            };
+        }
+        //Función para los datos por Modulo, Año y Municipio
+        function Datos_PorModuloAñoMpio(M,A){
+            Modulo=M;
+            Año=A;
+            let Mpio=document.getElementById('selector_Mpio').options[document.getElementById('selector_Mpio').selectedIndex].text;
+            let geojsonFiltrado = Data2.features.find(
+                f => f.properties.NOMGEO === Mpio
+            );
+            let columnas_modulo= Object.keys(geojsonFiltrado.properties).filter(col => col.split("_")[0] === "M"+M && col.split("_")[3] === A).concat(["NOMGEO"]);
+            const geojsonFiltrado2 = filtrarPorCol(Data2, columnas_modulo);
+
+            let geojsonFiltrado3 = geojsonFiltrado2.features.find(
+                f => f.properties.NOMGEO === Mpio
+            );
+            let modulos_año= columnas_modulo.map(col => geojsonFiltrado3.properties[col]);
+
+            v_ModAñoMpio = (modulos_año.filter(v => Number(v) === 1).length);
+            a_ModAñoMpio = (modulos_año.filter(v => Number(v) === 2).length);
+            r_ModAñoMpio = (modulos_año.filter(v => Number(v) === 3).length);
+            nm_ModAñoMpio = (modulos_año.filter(v => Number(v) === 4).length);
+            ndR_ModAñoMpio = (modulos_año.filter(v => Number(v) === 5).length);
+            nd_ModAñoMpio = (modulos_año.filter(v => Number(v) === 0).length);
+
+            GraficaBarras_PorModuloAñoMpio(Mpio);
+            Pre_Año=A;
+        }
+        //Ahora queremos la función que genera y cambia la grafica de barras por Modulo-Año-Municipio
+        function GraficaBarras_PorModuloAñoMpio(Mpio){
+            //const loader=document.getElementById("loading-message");
+            //loader.style.visibility="visible";
+
+            data2 = {
+            labels: ['Optimos', 'En Proceso', 'Rezago','Rezago por no información', 'No disponible', 'No medible'],
+            datasets: [
+                {
+                label: 'Óptimo',
+                data: [v_ModAñoMpio,a_ModAñoMpio,r_ModAñoMpio,ndR_ModAñoMpio,nd_ModAñoMpio,nm_ModAñoMpio],
+                backgroundColor: [
+                    '#54AB18',
+                    '#FFF540',
+                    '#FF0000',
+                    '#662D2D',
+                    '#B0B0B0',
+                    '#757575'
+                ],
+                borderColor: [
+                    '#54AB18',
+                    '#FFF540',
+                    '#FF0000',
+                    '#662D2D',
+                    '#B0B0B0',
+                    '#757575'
+                ],
+                borderWidth: 1
+                }]
+            };
+            if (Grafica2) {
+                Grafica2.destroy();
+            }
+            Grafica2 = new Chart(ctx2, {
+                type: 'bar',
+                data: data2,
+                options: {
+                    responsive: true,  
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false,
+                            position: 'top',
+                            onClick: (e) => { 
+                                //Al dejar esto vacío, el clic no hace nada
+                                return null; 
+                            },
+                        },
+
+                        title: {
+                            display: true,
+                            text: 'Indicadores para el módulo '+Modulo+' en '+Mpio+' en el año 20'+Año
+                        }
+                    }
+                },
+            });
+        }
+        //Función para los datos del Total por municipio 
+        function Datos_PorAño(A){
+            Año=A;
+
+            let geojsonFiltrado = Data2.features.find(
+                f => f.properties.NOMGEO === "Apan" //No importa, esto solo es por mi facilidad
+            );
+
+            //Debemos reiniciarlos para evitar que estén guardando de anteriores
+            Optimos = [];
+            EnProcesos = [];
+            Rezagos = [];
+            RezNoInfo = [];
+            NoDispo = [];
+            NoMedible = [];
+
+            //La idea es que por cada municipio (feature) verifique cuantos optimos tiene, cuantos en proceso, etc.
+            //Y solo depende del año, por lo que hay que cortar a las columnas que terminan en ese año
+            let columnas_modulo= Object.keys(geojsonFiltrado.properties).filter(col => col.split("_")[3] === A).concat(["NOMGEO"]);
+
+            const geojsonFiltrado2 = filtrarPorCol(Data2, columnas_modulo);
+            geojsonFiltrado2.features.forEach(feature => {
+                // contar valores iguales a 1
+                let z1 = Object.values(feature.properties).filter(v => Number(v) === 1).length;
+                Optimos.push(z1);
+
+                let z2 = Object.values(feature.properties).filter(v => Number(v) === 2).length;
+                EnProcesos.push(z2);
+
+                let z3 = Object.values(feature.properties).filter(v => Number(v) === 3).length;
+                Rezagos.push(z3);
+
+                let z4 = Object.values(feature.properties).filter(v => Number(v) === 4).length;
+                NoMedible.push(z4);
+
+                let z5 = Object.values(feature.properties).filter(v => Number(v) === 5).length;
+                RezNoInfo.push(z5);
+
+                let z0 = Object.values(feature.properties).filter(v => Number(v) === 0).length;
+                NoDispo.push(z1);
+
+                GraficaBarras_PorAño(A)
+            });
+        }
+        //Y ahora queremos la función que genera y cambia la grafica de barras del Total
+        function GraficaBarras_PorAño(A){
+            //const loader=document.getElementById("loading-message");
+            //loader.style.visibility="visible";
+            Año=A;
+            data0 = {
+            labels: [
+                "Acatlán",
+                "Acaxochitlán",
+                "Actopan",
+                "Agua Blanca de Iturbide",
+                "Ajacuba",
+                "Alfajayucan",
+                "Almoloya",
+                "Apan",
+                "Atitalaquia",
+                "Atlapexco",
+                "Atotonilco de Tula",
+                "Atotonilco el Grande",
+                "Calnali",
+                "Cardonal",
+                "Chapantongo",
+                "Chapulhuacán",
+                "Chilcuautla",
+                "Cuautepec de Hinojosa",
+                "El Arenal",
+                "Eloxochitlán",
+                "Emiliano Zapata",
+                "Epazoyucan",
+                "Francisco I. Madero",
+                "Huasca de Ocampo",
+                "Huautla",
+                "Huazalingo",
+                "Huehuetla",
+                "Huejutla de Reyes",
+                "Huichapan",
+                "Ixmiquilpan",
+                "Jacala de Ledezma",
+                "Jaltocán",
+                "Juárez Hidalgo",
+                "La Misión",
+                "Lolotla",
+                "Metepec",
+                "Metztitlán",
+                "Mineral de la Reforma",
+                "Mineral del Chico",
+                "Mineral del Monte",
+                "Mixquiahuala de Juárez",
+                "Molango de Escamilla",
+                "Nicolás Flores",
+                "Nopala de Villagrán",
+                "Omitlán de Juárez",
+                "Pachuca de Soto",
+                "Pacula",
+                "Pisaflores",
+                "Progreso de Obregón",
+                "San Agustín Metzquititlán",
+                "San Agustín Tlaxiaca",
+                "San Bartolo Tutotepec",
+                "San Felipe Orizatlán",
+                "San Salvador",
+                "Santiago de Anaya",
+                "Santiago Tulantepec de Lugo Guerrero",
+                "Singuilucan",
+                "Tasquillo",
+                "Tecozautla",
+                "Tenango de Doria",
+                "Tepeapulco",
+                "Tepehuacán de Guerrero",
+                "Tepeji del Río de Ocampo",
+                "Tepetitlán",
+                "Tetepango",
+                "Tezontepec de Aldama",
+                "Tianguistengo",
+                "Tizayuca",
+                "Tlahuelilpan",
+                "Tlahuiltepa",
+                "Tlanalapa",
+                "Tlanchinol",
+                "Tlaxcoapan",
+                "Tolcayuca",
+                "Tula de Allende",
+                "Tulancingo de Bravo",
+                "Villa de Tezontepec",
+                "Xochiatipan",
+                "Xochicoatlán",
+                "Yahualica",
+                "Zacualtipán de Ángeles",
+                "Zapotlán de Juárez",
+                "Zempoala",
+                "Zimapán"
+            ],
+            datasets: [
+                {
+                label: 'Optimos',
+                data: Optimos,
+                backgroundColor:'#54AB18',
+                borderColor: '#54AB18',
+                hidden: false
+                },
+                {
+                label: 'En Proceso',
+                data: EnProcesos,
+                backgroundColor:'#FFF540',
+                borderColor: '#FFF540',
+                hidden: true
+                },
+                {
+                label: 'Rezago',
+                data: Rezagos,
+                backgroundColor: '#FF0000',
+                borderColor: '#FF0000',
+                hidden: true,
+                },
+                {
+                label: 'Rezago por no info',
+                data: RezNoInfo,
+                backgroundColor: '#662D2D',
+                borderColor: '#662D2D',
+                hidden: true
+                },
+                {
+                label: 'No disponible',
+                data: NoDispo,
+                backgroundColor: '#B0B0B0',
+                borderColor: '#B0B0B0',
+                hidden: true
+                },
+                {
+                label: 'No medible',
+                data: NoMedible,
+                backgroundColor: '#757575',
+                borderColor: '#757575',
+                borderWidth: "1",
+                hidden: true
+                },
+            ]
+            };
+            if (Grafica2) {
+                Grafica2.destroy();
+            }
+            Grafica2 = new Chart(ctx2, {
+                type: 'bar',
+                data: data0,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        },
+                        x: {
+                            stacked: false,
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 90,
+                                minRotation: 90, //Iguales para que queden en vertical siempre y quepan todos
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Indicadores totales por municipio en el año 20'+A
+                        }
+                    }
+                },
+            });
+        Pre_Año=A;
+        }
+        //Aqui vienen dos funciones un poco rebuscadas:
+
+        //Esta se refiere a si queremos ver la Grafica por Módulo-Año-Municipio (1) o la de total por año (2)
+        let OpcionSeleccionada = 1; //1 si presionamos el botón de "Indicadores" y 2 si presionamos el botón de "Totales"
+        function Crear_Graficas(M,A){
+            Año=A;
+            if(M=="0"){ //Como Modulo=0 entonces queremos ver la de total por año
+                if(OpcionSeleccionada==1 || Pre_Año!=Año){ //Esto nos dice que solo va a rehacer las gráficas si:
+                    //Estamos en la pestaña de la opción por "Indicadores" o estamos cambiando el año
+                    //Así evitamos que rehaga las graficas al presionar varias veces el mismo año
+                    //o varias veces el mismo botón de la opción "Totales"
+                    document.getElementById("Bttn_M").style.background="#FFFFFF";
+                    document.getElementById("Bttn_M").style.color="#000000";
+                    document.getElementById("Bttn_A").style.background="#621132";
+                    document.getElementById("Bttn_A").style.color="#FFFFFF";
+                    document.getElementById("selector_Mpio").style.visibility="hidden";
+                    document.getElementById("selector_modulo").style.visibility="hidden";
+                    OpcionSeleccionada=2; //y por tanto estamos en la segunda opción
+                    document.getElementById('Titulo2').textContent="Totales por Municipio";
+                    document.getElementById('T1').style.visibility="hidden";
+                    document.getElementById('T2').style.visibility="hidden";
+                    document.getElementById("myChart2").style.visibility="hidden";
+                    setTimeout(()=>{
+                        Datos_PorAño(A)
+                        setTimeout(()=>{
+                            document.getElementById("myChart2").style.visibility="visible";
+                        },0);
+                    },0);
+                }
+            }else{
+                if(OpcionSeleccionada==2 || Pre_Año!=Año){
+                    document.getElementById("Bttn_M").style.background="#621132";
+                    document.getElementById("Bttn_M").style.color="#FFFFFF";
+                    document.getElementById("Bttn_A").style.background="#FFFFFF";
+                    document.getElementById("Bttn_A").style.color="#000000";
+                    //Permite la visualización
+                    document.getElementById("selector_Mpio").style.visibility="visible";
+                    document.getElementById("selector_modulo").style.visibility="visible";
+                    document.getElementById("selector_Año").style.visibility="visible";
+                    Datos_PorModuloAñoMpio(M,A);//Si Modulo!=0 entonces queremos ver la de Modulo-Año-Municipio
+                    OpcionSeleccionada=1;
+                    document.getElementById("Titulo2").textContent="Resumen por Año, Municipio y Módulo";
+                    document.getElementById('T1').style.visibility="visible";
+                    document.getElementById('T2').style.visibility="visible";
+                }
+            }
+        }
+        //Y esta función es solo para que el mismo select de año funcione para las dos opciones anteriores
+        function Graficar_Año(M,A){
+            if(OpcionSeleccionada==1){
+                Crear_Graficas(M,A);
+            }
+            if(OpcionSeleccionada==2){
+                Crear_Graficas(0,A)
+            }
+        }
+
+        //Ya solo lanzamos los eventos para la grafica y las selecciones por defecto
+        document.getElementById("Bttn_M").style.background="#621132";
+        document.getElementById("Bttn_M").style.color="#FFFFFF";
+        document.getElementById("Bttn_A").style.background="#FFFFFF";
+        document.getElementById("Bttn_A").style.color="#000000";
+        document.getElementById("selector_Mpio").style.visibility="visible";
+        document.getElementById("selector_modulo").style.visibility="visible";
+        document.getElementById("selector_Año").style.visibility="visible";
+        Datos_PorModuloAñoMpio(Modulo,Año);
+   </script>
+</body>
